@@ -83,7 +83,7 @@
 
   /**
    * Which channel an address set on an element travels by, or null when it is not one we read.
-   * setAttribute of src or href is "attribute" whatever the tag, so link prefetch is covered.
+   * setAttribute of src or href is "attribute" whatever the tag, and so is a link element's href setter.
    */
   function urlChannel(tag, attr, viaSetAttribute) {
     var a = String(attr || '').toLowerCase();
@@ -92,6 +92,7 @@
     var t = String(tag || '').toLowerCase();
     if (a === 'src' && t === 'script') return 'script';
     if (a === 'src' && t === 'iframe') return 'iframe';
+    if (a === 'href' && t === 'link') return 'attribute';
     return null;
   }
 

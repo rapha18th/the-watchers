@@ -308,11 +308,11 @@
     });
   }
 
-  // Scripts and frames: an ad tag can carry a typed value in the address it loads.
-  function hookSrc(proto, channel) {
-    var d = proto && Object.getOwnPropertyDescriptor(proto, 'src');
-    if (!d || !d.set) return;
-    Object.defineProperty(proto, 'src', {
+  // Scripts, frames and links: an ad tag can carry a typed value in the address it loads.
+  function hookUrl(proto, prop, channel) {
+    var d = proto && Object.getOwnPropertyDescriptor(proto, prop);
+    if (!d || !d.set || !channel) return;
+    Object.defineProperty(proto, prop, {
       configurable: true, enumerable: d.enumerable,
       get: d.get,
       set: function (v) {
@@ -321,8 +321,9 @@
       }
     });
   }
-  hookSrc(window.HTMLScriptElement && HTMLScriptElement.prototype, C.urlChannel('script', 'src'));
-  hookSrc(window.HTMLIFrameElement && HTMLIFrameElement.prototype, C.urlChannel('iframe', 'src'));
+  hookUrl(window.HTMLScriptElement && HTMLScriptElement.prototype, 'src', C.urlChannel('script', 'src'));
+  hookUrl(window.HTMLIFrameElement && HTMLIFrameElement.prototype, 'src', C.urlChannel('iframe', 'src'));
+  hookUrl(window.HTMLLinkElement && HTMLLinkElement.prototype, 'href', C.urlChannel('link', 'href'));
 
   // setAttribute('src' | 'href', url): the same leak without the property setter, including link prefetch.
   var origSetAttribute = Element.prototype.setAttribute;

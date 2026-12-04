@@ -6,7 +6,7 @@ A Manifest V3 Chrome extension. Five scripts run in the page's MAIN world at `do
 
 ```
 page scripts ──addEventListener──▶ hooks.js ──wrap + attribute──▶ original API
-             ──fetch/xhr/beacon/ws/img/script/iframe/setAttribute──▶ hooks.js ──inspect copy──▶ original API
+             ──fetch/xhr/beacon/ws/img/script/iframe/link/setAttribute──▶ hooks.js ──inspect copy──▶ original API
                                               │
                                         emit(events)
                                               ▼
@@ -23,7 +23,7 @@ page scripts ──addEventListener──▶ hooks.js ──wrap + attribute─�
 | `src/core.js` | Stack attribution, first vs third party, watcher keys, event kinds, Reject-all labels, URL channel names | yes |
 | `src/matcher.js` | Disguises of a typed value (plain, JSON-escaped, URL-encoded, base64, SHA-256) and the leak search | yes |
 | `src/radar.js` | Owner and kind for known tracking domains | yes |
-| `src/hooks.js` | Wraps `EventTarget.addEventListener`, `fetch`, XHR, `sendBeacon`, `WebSocket.send`, `HTMLImageElement.src`, `HTMLScriptElement.src`, `HTMLIFrameElement.src`, `Element.setAttribute` for `src` and `href`; remembers typed values; detects Reject all | no |
+| `src/hooks.js` | Wraps `EventTarget.addEventListener`, `fetch`, XHR, `sendBeacon`, `WebSocket.send`, `HTMLImageElement.src`, `HTMLScriptElement.src`, `HTMLIFrameElement.src`, `HTMLLinkElement.href`, `Element.setAttribute` for `src` and `href`; remembers typed values; detects Reject all | no |
 | `src/overlay.js` | The ghost hand, ghost cursor, tethers, labels, Possession Log | no |
 | `src/bridge.js`, `background.js` | Badge count and toolbar toggle | no |
 
@@ -39,7 +39,7 @@ page scripts ──addEventListener──▶ hooks.js ──wrap + attribute─�
 
 **Leak search.** For each outgoing request to a third party we decode the body (string, `URLSearchParams`, `FormData`, `Blob`, `ArrayBuffer`, gzip via `DecompressionStream`), append the URL, and run `findLeaks` over every remembered value, longest first.
 
-**URL channels.** Ad tags also leak by setting an address: `script.src`, `iframe.src`, or `setAttribute('src' | 'href', url)` (a `<link rel=prefetch>` href goes this way). `hooks.js` wraps those setters the way it wraps `HTMLImageElement.src`: it passes the URL to `sent()` with a channel from the pure `urlChannel(tag, attr)` in `core.js` (`script`, `iframe`, `attribute`), then calls the original with the original arguments and `this`. As with the image hook, the watcher is the URL's third-party host. `setAttribute` is hot, so any name other than `src` or `href` returns to the original at once. We never block or alter the URL and never fetch it ourselves.
+**URL channels.** Ad tags also leak by setting an address: `script.src`, `iframe.src`, `link.href`, or `setAttribute('src' | 'href', url)` (a `<link rel=prefetch>` href goes either way). `hooks.js` wraps those setters the way it wraps `HTMLImageElement.src`: it passes the URL to `sent()` with a channel from the pure `urlChannel(tag, attr)` in `core.js` (`script`, `iframe`, `attribute`; a link's `href` is `attribute`), then calls the original with the original arguments and `this`. As with the image hook, the watcher is the URL's third-party host. `setAttribute` is hot, so any name other than `src` or `href` returns to the original at once. We never block or alter the URL and never fetch it ourselves.
 
 **Page copies.** rrweb takes pristine `MutationObserver` instances from a clean iframe, so constructor hooks miss it. We detect the copy where it matters: a payload that carries the page title and more than 2 KB.
 

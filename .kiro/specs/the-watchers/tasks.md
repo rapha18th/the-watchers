@@ -52,7 +52,7 @@
 - [x] 7. Script, iframe and attribute URLs
   - [x] 7.1 `urlChannel` in `src/core.js`, with property tests
     - _Requirements: 6.2, 6.3_
-  - [x] 7.2 Wrap `HTMLScriptElement.src`, `HTMLIFrameElement.src` and `Element.setAttribute` (`src`, `href`) in `src/hooks.js`; always call the original
+  - [x] 7.2 Wrap `HTMLScriptElement.src`, `HTMLIFrameElement.src`, `HTMLLinkElement.href` and `Element.setAttribute` (`src`, `href`) in `src/hooks.js`; always call the original
     - _Requirements: 6.1, 6.4_
   - [x] 7.3 Demo pixel sends the hashed email in a script `src`; server answers `/sync.js`
     - _Requirements: 6.1_

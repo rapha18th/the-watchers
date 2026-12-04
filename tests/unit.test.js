@@ -123,13 +123,15 @@ test('R6.2 channels are named script, iframe and attribute', () => {
     return C.urlChannel(tag, name, true) === 'attribute';
   }));
   assert.strictEqual(C.urlChannel('LINK', 'href', true), 'attribute');
+  assert.strictEqual(C.urlChannel('LINK', 'href'), 'attribute', 'link.href = url is an attribute channel');
 });
 
 test('R6.3 other attributes and setters are ignored, and a URL without the value reports nothing', () => {
   fc.assert(fc.property(fc.string().filter((n) => !/^(src|href)$/i.test(n)), (n) => {
     return C.urlChannel('SCRIPT', n, true) === null && C.urlChannel('SCRIPT', n) === null;
   }));
-  assert.strictEqual(C.urlChannel('LINK', 'href'), null);
+  assert.strictEqual(C.urlChannel('SCRIPT', 'href'), null);
+  assert.strictEqual(C.urlChannel('LINK', 'src'), null);
   assert.strictEqual(C.urlChannel('IMG', 'src'), null);
   fc.assert(fc.property(value, (v) => {
     fc.pre(!'https://ads.example/t.js?ev=PageView'.toLowerCase().includes(v.trim().toLowerCase()));

@@ -95,19 +95,22 @@ test('R6.1 R6.2 R6.3 R6.4 iframe and attribute URLs turn the ghost red, and the 
       const l = document.createElement('link');
       l.setAttribute('rel', 'prefetch');
       l.setAttribute('href', third + '/p.gif?pf=' + encodeURIComponent(email));
+      const l2 = document.createElement('link');
+      l2.rel = 'prefetch';
+      l2.href = third + '/p.gif?lk=' + encodeURIComponent(email);
       const own = document.createElement('script');
       own.setAttribute('src', '/__received?e=' + encodeURIComponent(email));
       const quiet = document.createElement('script');
       quiet.setAttribute('src', third + '/sync.js?ev=PageView');
-      return { href: l.getAttribute('href'), src: f.getAttribute('src'), own: own.getAttribute('src'), quiet: quiet.getAttribute('src') };
+      return { lhref: l2.getAttribute('href'), href: l.getAttribute('href'), src: f.getAttribute('src'), own: own.getAttribute('src'), quiet: quiet.getAttribute('src') };
     });
     await page.waitForTimeout(400);
     const pixel = await page.evaluate(() => window.__WATCHERS__.watchers().find((w) => w.key === 'pixel.localhost').leaks.map((x) => x.channel));
     assert.ok(pixel.includes('iframe'), 'R6.2 iframe channel: ' + pixel);
     assert.ok(pixel.includes('attribute'), 'R6.2 attribute channel: ' + pixel);
     const n = pixel.filter((c) => c === 'attribute').length;
-    assert.strictEqual(n, 1, 'R6.3 only the URL with the email counts, not the first-party or quiet ones: ' + pixel);
-    assert.ok(out.href.includes('pf=') && out.src.includes('q=') && out.own.startsWith('/__received') && out.quiet.endsWith('ev=PageView'), 'R6.4 the page set exactly what it asked for: ' + JSON.stringify(out));
+    assert.strictEqual(n, 2, 'R6.1 R6.3 setAttribute and link.href each count once, not the first-party or quiet ones: ' + pixel);
+    assert.ok(out.lhref.includes('lk=') && out.href.includes('pf=') && out.src.includes('q=') && out.own.startsWith('/__received') && out.quiet.endsWith('ev=PageView'), 'R6.4 the page set exactly what it asked for: ' + JSON.stringify(out));
     assert.ok(requests.some((u) => u.includes('/sync.js?em=')), 'R6.4 the script request still went out');
   } finally { await ctx.close(); }
 });
