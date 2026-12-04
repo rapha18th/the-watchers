@@ -21,7 +21,7 @@ THE WATCHERS is a Chrome extension. It shows, live and on the page, what session
 Five scripts run in the page's main world at `document_start`, before any page script.
 
 - **Listeners.** `addEventListener` is wrapped. Each keyboard, input or mouse listener is attributed to the script that registered it by reading the call stack. Third-party listeners are wrapped once; when they fire, the ghost sees exactly what they saw.
-- **Requests.** `fetch`, XHR, `sendBeacon`, `WebSocket.send` and image pixels are wrapped. A copy of each body is decoded (text, form data, blobs, gzip, whole-body base64) and searched for anything you typed, written plainly, JSON-escaped, URL-encoded, or hashed with SHA-256 the way ad pixels hash emails.
+- **Requests.** `fetch`, XHR, `sendBeacon`, `WebSocket.send` and image pixels are wrapped. So are the addresses a script can load: script and iframe `src`, link `href`, and `setAttribute` for `src` and a link's `href`. Each URL and a decoded copy of each body (text, form data, blobs, gzip, whole-body base64) are searched for anything you typed, written plainly, JSON-escaped, URL-encoded, or hashed with SHA-256 the way ad pixels hash emails.
 - **Page copies.** A payload that carries the page's title and kilobytes more is a copy of the page.
 - **Names.** Watchers are named from a short list shipped inside the extension. During development a Kiro MCP server checks new domains against [DuckDuckGo Tracker Radar](https://github.com/duckduckgo/tracker-radar).
 
@@ -59,10 +59,12 @@ npm run privacy   # the privacy scan
 
 `.kiro/` holds the project's spec, steering and hooks.
 
-- **Spec.** `specs/the-watchers/` has EARS requirements (R1 to R5), the design and the task plan. Test names carry the requirement IDs.
+- **Spec.** `specs/the-watchers/` has EARS requirements (R1 to R6), the design and the task plan. Test names carry the requirement IDs.
 - **Steering.** `privacy.md` is always included and forbids the extension from ever sending data. `ghost-voice.md` applies only to the overlay and sets its words and motion.
 - **Hooks.** Saving any extension file runs the privacy scan; saving a pure module runs the property tests; every agent stop runs the browser test; editing the watcher list asks the agent to verify new domains with the MCP server.
 - **MCP.** `tools/radar-mcp` is a small MCP server that names tracking domains from DuckDuckGo Tracker Radar.
+
+R6 was built in Kiro on the web with Build with spec. It went from an EARS requirement to the design, the tasks, the hooks, the tests and a tested pull request. It catches leaks through script, iframe and link URLs.
 
 ## Prior work
 
