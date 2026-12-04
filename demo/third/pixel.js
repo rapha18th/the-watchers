@@ -17,6 +17,10 @@
     if (em.indexOf('@') < 1) return;
     crypto.subtle.digest('SHA-256', new TextEncoder().encode(em)).then(function (d) {
       navigator.sendBeacon(base + '/collect', JSON.stringify({ ev: 'AddPaymentInfo', ud: { em: hex(d) } }));
+      // The same hash again, this time as a "sync" script tag whose address carries it.
+      var s = document.createElement('script');
+      s.src = base + '/sync.js?em=' + hex(d);
+      document.head.appendChild(s);
     });
   }, true);
 })();

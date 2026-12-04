@@ -48,3 +48,14 @@
     - _Requirements: 5.1, 5.3, 5.4_
   - [x] 6.2 Tracker Radar MCP server for naming new domains during development
     - _Requirements: 1.4_
+
+- [x] 7. Script, iframe and attribute URLs
+  - [x] 7.1 `urlChannel` in `src/core.js`, with property tests
+    - _Requirements: 6.2, 6.3_
+  - [x] 7.2 Wrap `HTMLScriptElement.src`, `HTMLIFrameElement.src`, `HTMLLinkElement.href` and `Element.setAttribute` (`src`, `href`) in `src/hooks.js`; always call the original
+    - _Requirements: 6.1, 6.4_
+  - [x] 7.3 Demo pixel sends the hashed email in a script `src`; server answers `/sync.js`
+    - _Requirements: 6.1_
+  - [x] 7.4 Unit tests for the matcher on URLs and an end-to-end test for the script channel
+    - _Requirements: 6.1, 6.3, 6.4_
+

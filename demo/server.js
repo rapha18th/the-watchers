@@ -45,6 +45,7 @@ http.createServer((req, res) => {
   }
   if (host === 'pixel.localhost') {
     if (url.pathname === '/pixel.js') return file(res, path.join(ROOT, 'third', 'pixel.js'));
+    if (url.pathname === '/sync.js') { received.pixel++; return send(res, 200, '/* synced */', 'text/javascript; charset=utf-8'); }
     if (url.pathname === '/p.gif') { received.pixel++; return send(res, 200, GIF, 'image/gif'); }
     if (url.pathname === '/collect') return drain(req, () => { received.pixel++; send(res, 204, ''); });
     return send(res, 404, 'not found');
