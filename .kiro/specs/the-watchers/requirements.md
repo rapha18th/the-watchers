@@ -61,8 +61,8 @@ Every requirement below is written in EARS form. Test IDs in `tests/` carry the 
 
 **User story:** As a shopper, I want to know when an ad tag puts my typing into the address of a script, frame or link, so that a leak without fetch or an image still turns the ghost red.
 
-1. WHEN a page script sets the `src` of a script element or an iframe, the `href` of a link element, or a `src` or `href` with `setAttribute`, to a third-party URL that contains a typed value in any form the matcher knows, THE ghost for that field SHALL turn red and name the channel as `script`, `iframe` or `attribute`. *(R6.1)*
+1. WHEN a page script sets the `src` of a script element or an iframe, the `href` of a link element, or a `src` (any element) or a link's `href` with `setAttribute`, to a third-party URL that contains a typed value in any form the matcher knows, THE ghost for that field SHALL turn red and name the channel as `script`, `iframe` or `attribute`. *(R6.1)*
 2. THE extension SHALL name the channel `script` for a script element's `src`, `iframe` for an iframe's `src`, and `attribute` for a link element's `href` and for every `setAttribute` call, including a link's prefetch `href`. *(R6.2)*
-3. IF the URL is first-party, is not http or https, or carries no typed value, THEN THE extension SHALL report no leak for it. *(R6.3)*
+3. IF the URL is first-party, is an `href` on anything but a link element (an anchor's `href` sends nothing, and rrweb resolves URLs through a detached anchor), is not http or https, or carries no typed value, THEN THE extension SHALL report no leak for it. *(R6.3)*
 4. THE extension SHALL call the original setter or `setAttribute` with the original arguments and `this`, and SHALL not block, change, delay or add any request. *(R6.4)*
 

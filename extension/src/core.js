@@ -83,13 +83,17 @@
 
   /**
    * Which channel an address set on an element travels by, or null when it is not one we read.
-   * setAttribute of src or href is "attribute" whatever the tag, and so is a link element's href setter.
+   * setAttribute of src is "attribute" whatever the tag. An href only loads anything on a link element
+   * (stylesheet, prefetch, preload), so href counts there alone, by setter or setAttribute.
+   * An anchor's href sends nothing; rrweb resolves every URL it records through a detached <a>,
+   * and counting that would report one URL twice.
    */
   function urlChannel(tag, attr, viaSetAttribute) {
     var a = String(attr || '').toLowerCase();
     if (a !== 'src' && a !== 'href') return null;
-    if (viaSetAttribute) return 'attribute';
     var t = String(tag || '').toLowerCase();
+    if (a === 'href' && t !== 'link') return null;
+    if (viaSetAttribute) return 'attribute';
     if (a === 'src' && t === 'script') return 'script';
     if (a === 'src' && t === 'iframe') return 'iframe';
     if (a === 'href' && t === 'link') return 'attribute';

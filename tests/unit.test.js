@@ -119,9 +119,10 @@ test('R6.1 a typed value in a script, iframe or attribute URL is found in every 
 test('R6.2 channels are named script, iframe and attribute', () => {
   assert.strictEqual(C.urlChannel('SCRIPT', 'src'), 'script');
   assert.strictEqual(C.urlChannel('IFRAME', 'src'), 'iframe');
-  fc.assert(fc.property(fc.constantFrom('SCRIPT', 'IFRAME', 'LINK', 'A', 'IMG', 'DIV'), fc.constantFrom('src', 'href', 'SRC', 'Href'), (tag, name) => {
+  fc.assert(fc.property(fc.constantFrom('SCRIPT', 'IFRAME', 'LINK', 'A', 'IMG', 'DIV'), fc.constantFrom('src', 'SRC'), (tag, name) => {
     return C.urlChannel(tag, name, true) === 'attribute';
   }));
+  assert.strictEqual(C.urlChannel('LINK', 'Href', true), 'attribute');
   assert.strictEqual(C.urlChannel('LINK', 'href', true), 'attribute');
   assert.strictEqual(C.urlChannel('LINK', 'href'), 'attribute', 'link.href = url is an attribute channel');
 });
@@ -131,6 +132,7 @@ test('R6.3 other attributes and setters are ignored, and a URL without the value
     return C.urlChannel('SCRIPT', n, true) === null && C.urlChannel('SCRIPT', n) === null;
   }));
   assert.strictEqual(C.urlChannel('SCRIPT', 'href'), null);
+  ['A', 'DIV', 'SCRIPT', 'IFRAME'].forEach((t) => assert.strictEqual(C.urlChannel(t, 'href', true), null, t + ' href sends nothing'));
   assert.strictEqual(C.urlChannel('LINK', 'src'), null);
   assert.strictEqual(C.urlChannel('IMG', 'src'), null);
   fc.assert(fc.property(value, (v) => {
