@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "THE WATCHERS",
+  "short_name": "Watchers",
+  "version": "1.0.0",
+  "description": "See who watches you type. A ghost hand replays what session-replay and ad scripts capture, live, on the page.",
+  "minimum_chrome_version": "111",
+  "action": {
+    "default_title": "THE WATCHERS: open the Possession Log",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["src/core.js", "src/matcher.js", "src/radar.js", "src/hooks.js", "src/overlay.js"],
+      "run_at": "document_start",
+      "all_frames": false,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["src/bridge.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}

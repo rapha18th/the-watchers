@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout · Hollow Oak Candle Co.</title>
+<link rel="stylesheet" href="/shop.css">
+<!-- Third-party scripts, loaded before consent, as many shops do. -->
+<script src="http://ghostreplay.localhost:5173/rrweb.js"></script>
+<script src="http://ghostreplay.localhost:5173/recorder.js"></script>
+<script src="http://pixel.localhost:5173/pixel.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark"></span>Hollow Oak Candle Co.</div>
+  <nav>Secure checkout</nav>
+</header>
+
+<main>
+  <section class="form">
+    <h1>Checkout</h1>
+    <p class="muted">You will review your order before you pay.</p>
+
+    <form id="checkout" autocomplete="on" onsubmit="event.preventDefault(); document.getElementById('done').hidden=false;">
+      <label>Email
+        <input type="email" name="email" id="email" autocomplete="email" placeholder="you@example.com">
+      </label>
+      <div class="row">
+        <label>First name <input type="text" name="given-name" autocomplete="given-name"></label>
+        <label>Last name <input type="text" name="family-name" autocomplete="family-name"></label>
+      </div>
+      <label>Street address <input type="text" name="address" autocomplete="street-address"></label>
+      <div class="row">
+        <label>City <input type="text" name="city" autocomplete="address-level2"></label>
+        <label>Phone <input type="tel" name="phone" autocomplete="tel"></label>
+      </div>
+      <button type="submit">Continue to payment</button>
+      <p id="done" class="muted" hidden>Thanks. This is a demo shop; nothing was ordered.</p>
+    </form>
+  </section>
+
+  <aside class="cart">
+    <div class="item">
+      <div class="candle"><i></i></div>
+      <div><b>Pumpkin Ember</b><br><span class="muted">Soy wax, 40 hours</span></div>
+      <div class="price">$24.00</div>
+    </div>
+    <div class="item">
+      <div class="candle dark"><i></i></div>
+      <div><b>Midnight Cedar</b><br><span class="muted">Soy wax, 40 hours</span></div>
+      <div class="price">$26.00</div>
+    </div>
+    <hr>
+    <div class="sum"><span>Shipping</span><span>$5.00</span></div>
+    <div class="sum total"><span>Total</span><span>$55.00</span></div>
+  </aside>
+</main>
+
+<div class="consent" id="consent">
+  <p><b>We value your privacy.</b> We use cookies to improve your experience and for marketing.</p>
+  <div>
+    <button type="button" class="ghostbtn" onclick="document.getElementById('consent').remove()">Reject all</button>
+    <button type="button" onclick="document.getElementById('consent').remove()">Accept all</button>
+  </div>
+</div>
+</body>
+</html>

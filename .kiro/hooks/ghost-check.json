@@ -1,0 +1,32 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "ghost-e2e-on-stop",
+      "description": "When the agent finishes a turn, load the real extension into a browser, type into the haunted checkout, and assert the ghost, the leak, Reject all and zero requests of our own.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "node --test tests/e2e.test.js" },
+      "timeout": 240
+    },
+    {
+      "name": "name-new-watchers",
+      "description": "When the list of known watchers changes, check every new domain against DuckDuckGo Tracker Radar before it ships.",
+      "trigger": "PostFileSave",
+      "matcher": "extension[\\\\/]src[\\\\/]radar\\.js$",
+      "action": {
+        "type": "agent",
+        "prompt": "extension/src/radar.js changed. For every domain added or edited, call the tracker-radar MCP tool name_watcher. If Tracker Radar names a different owner, or lists the domain under Session Replay while radar.js says another kind, fix radar.js to match and say what changed. Do not add domains Tracker Radar does not know unless they are the demo *.localhost names."
+      }
+    },
+    {
+      "name": "requirements-trace",
+      "description": "Keep the EARS requirements and the tests in step.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro[\\\\/]specs[\\\\/]the-watchers[\\\\/]requirements\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "The requirements changed. List every requirement ID (R1.1 and so on) in .kiro/specs/the-watchers/requirements.md and check that a test in tests/unit.test.js or tests/e2e.test.js covers it, or that design.md names the privacy scan as its check. Write the missing tests, keeping test names prefixed with the requirement ID."
+      }
+    }
+  ]
+}

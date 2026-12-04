@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "tracker-radar": {
+      "command": "node",
+      "args": ["tools/radar-mcp/server.js"],
+      "disabled": false,
+      "autoApprove": ["name_watcher"]
+    }
+  }
+}

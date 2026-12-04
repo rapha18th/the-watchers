@@ -1,0 +1,23 @@
+{
+  "name": "the-watchers",
+  "version": "1.0.0",
+  "description": "See who watches you type. A Chrome extension where a ghost hand replays what session-replay and ad scripts capture.",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "demo": "node demo/server.js",
+    "test": "node --test tests/unit.test.js",
+    "test:e2e": "node --test tests/e2e.test.js",
+    "privacy": "node tools/privacy-scan.js",
+    "check": "npm run privacy && npm test && npm run test:e2e"
+  },
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "fast-check": "^4.11.0",
+    "playwright": "^1.65.2",
+    "rrweb": "^2.3.1"
+  },
+  "private": true
+}

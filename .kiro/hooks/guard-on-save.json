@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "privacy-scan-on-save",
+      "description": "Any change to the extension re-runs the privacy scan. The extension must never gain a permission or a network call of its own.",
+      "trigger": "PostFileSave",
+      "matcher": "extension[\\\\/].*\\.(js|json)$",
+      "action": { "type": "command", "command": "node tools/privacy-scan.js" },
+      "timeout": 30
+    },
+    {
+      "name": "property-tests-on-save",
+      "description": "Pure modules are covered by fast-check properties tied to the EARS requirements.",
+      "trigger": "PostFileSave",
+      "matcher": "extension[\\\\/]src[\\\\/](core|matcher|radar)\\.js$",
+      "action": { "type": "command", "command": "node --test tests/unit.test.js" },
+      "timeout": 60
+    }
+  ]
+}
