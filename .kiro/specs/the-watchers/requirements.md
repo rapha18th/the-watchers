@@ -56,3 +56,13 @@ Every requirement below is written in EARS form. Test IDs in `tests/` carry the 
 3. THE extension SHALL keep typed values in the tab's memory only, and SHALL not use storage, cookies or remote code. *(R5.3)*
 4. THE extension SHALL always call the page's original APIs and SHALL never change what the page sends or receives. *(R5.4)*
 5. THE extension's view SHALL live in a closed shadow root so the page can neither read nor restyle it. *(R5.5)*
+
+## Requirement 6: See what leaves through script, iframe and attribute URLs
+
+**User story:** As a shopper, I want to know when an ad tag puts my typing into the address of a script, frame or link, so that a leak without fetch or an image still turns the ghost red.
+
+1. WHEN a page script sets the `src` of a script element or an iframe, or sets a `src` or `href` with `setAttribute`, to a third-party URL that contains a typed value in any form the matcher knows, THE ghost for that field SHALL turn red and name the channel as `script`, `iframe` or `attribute`. *(R6.1)*
+2. THE extension SHALL name the channel `script` for a script element's `src`, `iframe` for an iframe's `src`, and `attribute` for every `setAttribute` call, including a link element's prefetch `href`. *(R6.2)*
+3. IF the URL is first-party, is not http or https, or carries no typed value, THEN THE extension SHALL report no leak for it. *(R6.3)*
+4. THE extension SHALL call the original setter or `setAttribute` with the original arguments and `this`, and SHALL not block, change, delay or add any request. *(R6.4)*
+

@@ -308,6 +308,32 @@
     });
   }
 
+  // Scripts and frames: an ad tag can carry a typed value in the address it loads.
+  function hookSrc(proto, channel) {
+    var d = proto && Object.getOwnPropertyDescriptor(proto, 'src');
+    if (!d || !d.set) return;
+    Object.defineProperty(proto, 'src', {
+      configurable: true, enumerable: d.enumerable,
+      get: d.get,
+      set: function (v) {
+        try { sent(channel, String(v), null); } catch (e) {}
+        return d.set.call(this, v);
+      }
+    });
+  }
+  hookSrc(window.HTMLScriptElement && HTMLScriptElement.prototype, C.urlChannel('script', 'src'));
+  hookSrc(window.HTMLIFrameElement && HTMLIFrameElement.prototype, C.urlChannel('iframe', 'src'));
+
+  // setAttribute('src' | 'href', url): the same leak without the property setter, including link prefetch.
+  var origSetAttribute = Element.prototype.setAttribute;
+  Element.prototype.setAttribute = function (name, value) {
+    try {
+      var channel = C.urlChannel(this.tagName, name, true);
+      if (channel) sent(channel, String(value), null);
+    } catch (e) {}
+    return origSetAttribute.apply(this, arguments);
+  };
+
   // ---- the view's door ----------------------------------------------------
   window.__WATCHERS__ = {
     on: function (fn) { subscribers.push(fn); },

@@ -100,3 +100,40 @@ test('R1.1 event kinds sort into keys, moves and other', () => {
   assert.strictEqual(C.kindOf('scroll'), 'other');
   assert.strictEqual(C.kindOf('load'), null);
 });
+
+test('R6.1 a typed value in a script, iframe or attribute URL is found in every disguise', () => {
+  fc.assert(fc.property(fc.emailAddress(), (email) => {
+    const norm = email.trim().toLowerCase();
+    const h = sha(norm);
+    const field = [{ id: 'f', value: email, hashes: { 'sha256 (lowercased)': h } }];
+    const urls = [
+      'https://ads.example/t.js?e=' + email,
+      'https://ads.example/t.js?e=' + encodeURIComponent(email),
+      'https://ads.example/frame.html?q=' + Buffer.from(JSON.stringify({ e: email }), 'utf8').toString('base64'),
+      'https://ads.example/sync.js?em=' + h
+    ];
+    return urls.every((u) => M.findLeaks(u, field).length === 1);
+  }));
+});
+
+test('R6.2 channels are named script, iframe and attribute', () => {
+  assert.strictEqual(C.urlChannel('SCRIPT', 'src'), 'script');
+  assert.strictEqual(C.urlChannel('IFRAME', 'src'), 'iframe');
+  fc.assert(fc.property(fc.constantFrom('SCRIPT', 'IFRAME', 'LINK', 'A', 'IMG', 'DIV'), fc.constantFrom('src', 'href', 'SRC', 'Href'), (tag, name) => {
+    return C.urlChannel(tag, name, true) === 'attribute';
+  }));
+  assert.strictEqual(C.urlChannel('LINK', 'href', true), 'attribute');
+});
+
+test('R6.3 other attributes and setters are ignored, and a URL without the value reports nothing', () => {
+  fc.assert(fc.property(fc.string().filter((n) => !/^(src|href)$/i.test(n)), (n) => {
+    return C.urlChannel('SCRIPT', n, true) === null && C.urlChannel('SCRIPT', n) === null;
+  }));
+  assert.strictEqual(C.urlChannel('LINK', 'href'), null);
+  assert.strictEqual(C.urlChannel('IMG', 'src'), null);
+  fc.assert(fc.property(value, (v) => {
+    fc.pre(!'https://ads.example/t.js?ev=PageView'.toLowerCase().includes(v.trim().toLowerCase()));
+    return M.findLeaks('https://ads.example/t.js?ev=PageView', [{ id: 'f', value: v }]).length === 0;
+  }));
+});
+

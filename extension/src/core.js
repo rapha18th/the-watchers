@@ -81,6 +81,20 @@
     return REJECT.test(String(text || '').replace(/\s+/g, ' ').trim());
   }
 
+  /**
+   * Which channel an address set on an element travels by, or null when it is not one we read.
+   * setAttribute of src or href is "attribute" whatever the tag, so link prefetch is covered.
+   */
+  function urlChannel(tag, attr, viaSetAttribute) {
+    var a = String(attr || '').toLowerCase();
+    if (a !== 'src' && a !== 'href') return null;
+    if (viaSetAttribute) return 'attribute';
+    var t = String(tag || '').toLowerCase();
+    if (a === 'src' && t === 'script') return 'script';
+    if (a === 'src' && t === 'iframe') return 'iframe';
+    return null;
+  }
+
   var api = {
     scriptFromStack: scriptFromStack,
     hostOf: hostOf,
@@ -89,7 +103,8 @@
     watcherKey: watcherKey,
     kindOf: kindOf,
     isTextField: isTextField,
-    isRejectLabel: isRejectLabel
+    isRejectLabel: isRejectLabel,
+    urlChannel: urlChannel
   };
 
   root.__WATCHERS_CORE__ = api;
